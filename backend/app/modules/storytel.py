@@ -149,6 +149,19 @@ class StorytelModule(BasePortalModule):
         missing_eans: list[str] = []
 
         for ean, xml_src in xml_map.items():
+            # Update-Lauf (metadata_only): nur die XML senden. Die Quell-ZIPs
+            # (Cover/MP3) werden nicht gebraucht und dürfen fehlen.
+            if self.metadata_only:
+                transfers.append(FileTransfer(
+                    ean=ean,
+                    file_name=f"{ean}.xml",
+                    file_type="metadata",
+                    source_path=xml_src,
+                    destination=f"{remote_base}/{ean}/{ean}.xml",
+                    file_size_bytes=os.path.getsize(xml_src),
+                ))
+                continue
+
             zip_src = os.path.join(self.source_dir, f"{ean}.zip")
             if not os.path.isfile(zip_src):
                 logger.warning("Storytel: Quell-ZIP fehlt für EAN %s: %s", ean, zip_src)

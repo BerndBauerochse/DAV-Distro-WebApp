@@ -37,14 +37,21 @@ class OutlookDraftRequest(BaseModel):
 
 
 def _default_cc_for(user: str) -> str | None:
-    """Der jeweils andere Nutzer kommt automatisch in CC:
-    Bernd sendet → Doro in CC, Doro sendet → Bernd in CC.
+    """Automatisches CC:
+    Bernd sendet → Doro in CC.
+    Doro sendet → Bernd UND Doro selbst in CC.
     Adressen kommen aus USER_BERND_EMAIL / USER_DORO_EMAIL (Coolify)."""
-    partner = {
-        "bernd": os.getenv("USER_DORO_EMAIL", "").strip(),
-        "doro": os.getenv("USER_BERND_EMAIL", "").strip(),
+    bernd = os.getenv("USER_BERND_EMAIL", "").strip()
+    doro = os.getenv("USER_DORO_EMAIL", "").strip()
+    cc_by_user = {
+        "bernd": [doro],
+        "doro": [bernd, doro],
     }
-    return partner.get(user.lower()) or None
+    addresses = []
+    for addr in cc_by_user.get(user.lower(), []):
+        if addr and addr not in addresses:
+            addresses.append(addr)
+    return ", ".join(addresses) or None
 
 
 @router.get("/outlook/status")

@@ -192,6 +192,9 @@ def _run_delivery_sync(db_session_factory, loop, run_id, portal_key, metadata_pa
     # manuellen Update-Schalter.
     meta_name = os.path.basename(metadata_path).lower() if metadata_path else ""
     is_update = takedown or ("update" in meta_name)
+    # Vor get_files() setzen, damit Module beim Sammeln der Dateien schon wissen,
+    # dass keine ZIPs nötig sind.
+    module.metadata_only = is_update
     log_records: list[dict] = []
     completed = failed = skipped = 0
     total = 0

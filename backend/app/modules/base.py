@@ -51,6 +51,11 @@ class BasePortalModule(ABC):
     # Wird von delivery_service gesetzt; aktuell nur von Audible ausgewertet.
     update_field: str | None = None
 
+    # True bei Update-Läufen: nur Metadaten senden, keine ZIPs/Cover. Wird von
+    # delivery_service vor get_files() gesetzt; Module, die ZIPs brauchen, sollen
+    # dann auf deren Prüfung verzichten.
+    metadata_only: bool = False
+
     def __init__(self, config: configparser.ConfigParser, portal_name: str):
         self.config = config
         self.portal_name = portal_name
