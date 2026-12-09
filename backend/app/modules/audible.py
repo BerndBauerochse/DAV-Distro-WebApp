@@ -112,6 +112,15 @@ def _build_audible_table(df_full: pd.DataFrame) -> str:
 @register_portal("audible")
 class AudibleModule(BasePortalModule):
 
+    # Bausteine der Auslieferungs-Mail — von Varianten (z.B. Corr) überschreibbar
+    MAIL_CATEGORY = "Delivery"
+    MAIL_INTRO = (
+        "Here's a new title for you.<br><br>"
+        "Here are a few new titles for you. <br>"
+        "The exclusive titles are marked in green."
+    )
+    MAIL_SUBJECT = "Der Audio Verlag - Neuer Upload auf FTP"
+
     def __init__(self, config, portal_name):
         super().__init__(config, portal_name)
         sec = "Portal_Audible"
@@ -477,11 +486,9 @@ class AudibleModule(BasePortalModule):
 
             body = (
                 '<div style="font-family:Arial,sans-serif;font-size:13px;color:#000000;">'
-                "<p>Categories: Delivery</p>"
+                f"<p>Categories: {self.MAIL_CATEGORY}</p>"
                 "<p>Dear Audible team,</p>"
-                "<p>Here's a new title for you.<br><br>"
-                "Here are a few new titles for you. <br>"
-                "The exclusive titles are marked in green.</p>"
+                f"<p>{self.MAIL_INTRO}</p>"
                 f"{warn_block}"
                 f"{html_table}"
                 f"{_MAIL_END}"
@@ -490,7 +497,7 @@ class AudibleModule(BasePortalModule):
 
             return {
                 "to": "eu-delivery@audible.de; kurzke@audible.de",
-                "subject": "Der Audio Verlag - Neuer Upload auf FTP",
+                "subject": self.MAIL_SUBJECT,
                 "body": body,
                 "is_html": True,
             }
@@ -669,6 +676,15 @@ class AudibleCorrModule(AudibleModule):
     Bei reiner Metadaten-/Cover-Lieferung (keine ZIPs) kommt die Datei
     ebenfalls in den jeweiligen '{EAN}_corr'-Ordner.
     """
+
+    MAIL_CATEGORY = "Correction"
+    MAIL_INTRO = (
+        "we have uploaded corrected files for the following title(s). "
+        "Please replace the existing files with the new ones. "
+        "The files can be found in the corresponding correction folders "
+        "(&lt;ISBN&gt;_corr) on the FTP server."
+    )
+    MAIL_SUBJECT = "Der Audio Verlag - Correction"
 
     def get_files(self, run_id: str, metadata_path: str | None) -> list[FileTransfer]:
         os.makedirs(self.export_dir, exist_ok=True)
